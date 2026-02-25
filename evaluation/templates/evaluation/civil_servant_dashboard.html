@@ -1,0 +1,496 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>My Dashboard</h1>
+        <div>
+            <a href="{% url 'apply_leave' %}" class="btn btn-primary me-2">
+                <i class="bi bi-calendar-plus"></i> Apply Leave
+            </a>
+            <a href="{% url 'profile' %}" class="btn btn-outline-primary">
+                <i class="bi bi-person"></i> View Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-2">Attendance</h6>
+                            <h2 class="mb-0">{{ month_attendance_percentage }}%</h2>
+                            <small>This Month</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-calendar-check" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-2">Avg Performance</h6>
+                            <h2 class="mb-0">{{ avg_performance }}/10</h2>
+                            <small>Overall Rating</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-star-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-2">Pending Leaves</h6>
+                            <h2 class="mb-0">{{ pending_leaves }}</h2>
+                            <small>Awaiting Approval</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-hourglass-split" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-2">Overall Score</h6>
+                            <h2 class="mb-0">{{ score_data.final_score|floatformat:1 }}</h2>
+                            <small>Out of 100</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-trophy-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal Information and Evaluation Score -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-badge"></i> Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            {% if civil_servant.photo %}
+                            <img src="{{ civil_servant.photo.url }}" class="img-fluid rounded-circle mb-3" 
+                                 alt="Profile Photo" 
+                                 style="width: 120px; height: 120px; object-fit: cover; border: 4px solid #0d6efd; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                            {% else %}
+                            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                                 style="width: 120px; height: 120px; border: 4px solid #6c757d; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                                <i class="bi bi-person" style="font-size: 3.5rem;"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <td><strong><i class="bi bi-hash text-primary"></i> Employee ID:</strong></td>
+                                    <td>{{ civil_servant.employee_id }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="bi bi-person text-primary"></i> Name:</strong></td>
+                                    <td>{{ civil_servant.user.get_full_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="bi bi-building text-primary"></i> Department:</strong></td>
+                                    <td>{{ civil_servant.department.name }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="bi bi-briefcase text-primary"></i> Designation:</strong></td>
+                                    <td>{{ civil_servant.designation }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="bi bi-calendar-event text-primary"></i> Joining Date:</strong></td>
+                                    <td>{{ civil_servant.joining_date }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up-arrow"></i> Evaluation Score Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h1 class="display-3 text-success mb-0">{{ score_data.final_score|floatformat:2 }}</h1>
+                        <p class="text-muted">Out of 100</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span><i class="bi bi-calendar-check text-primary"></i> Attendance</span>
+                            <strong>{{ score_data.attendance_score|floatformat:2 }}%</strong>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-primary" style="width: {{ score_data.attendance_score }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span><i class="bi bi-star-fill text-warning"></i> Performance</span>
+                            <strong>{{ score_data.performance_score|floatformat:2 }}%</strong>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-warning" style="width: {{ score_data.performance_score }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span><i class="bi bi-exclamation-triangle text-danger"></i> Complaints</span>
+                            <strong>{{ score_data.complaint_score|floatformat:2 }}</strong>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-danger" style="width: {% widthratio score_data.complaint_score 10 100 %}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance and Promotion Eligibility -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar3"></i> Attendance Summary (Last 30 Days)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <h3 class="text-primary">{{ attendance_report.total_days }}</h3>
+                            <small class="text-muted">Total Days</small>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-success">{{ attendance_report.attendance_percentage|floatformat:1 }}%</h3>
+                            <small class="text-muted">Attendance Rate</small>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        {% for status, count in attendance_report.status_breakdown.items %}
+                        <div class="col-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    {% if status == 'present' %}
+                                    <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-check-lg"></i>
+                                    </div>
+                                    {% elif status == 'absent' %}
+                                    <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-x-lg"></i>
+                                    </div>
+                                    {% elif status == 'leave' %}
+                                    <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-calendar-x"></i>
+                                    </div>
+                                    {% else %}
+                                    <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h4 class="mb-0">{{ count }}</h4>
+                                    <small class="text-muted">{{ status|title }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-3">
+                        <a href="{% url 'attendance_list' %}" class="btn btn-sm btn-outline-info w-100">
+                            <i class="bi bi-list-ul"></i> View All Attendance
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <h5 class="mb-0"><i class="bi bi-arrow-up-circle"></i> Promotion Eligibility</h5>
+                </div>
+                <div class="card-body">
+                    {% if is_eligible %}
+                    <div class="alert alert-success border-0" style="background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill" style="font-size: 3rem; margin-right: 1rem;"></i>
+                            <div>
+                                <h5 class="mb-1">Congratulations!</h5>
+                                <p class="mb-0">{{ eligibility_msg }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning border-0" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle-fill" style="font-size: 3rem; margin-right: 1rem;"></i>
+                            <div>
+                                <h5 class="mb-1">Not Eligible Yet</h5>
+                                <p class="mb-0">{{ eligibility_msg }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <h6 class="mb-3">Promotion Criteria:</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success"></i> 
+                                <strong>Service Years:</strong> Minimum 3 years required
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success"></i> 
+                                <strong>Performance:</strong> Average rating above 7/10
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success"></i> 
+                                <strong>Attendance:</strong> Above 80%
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success"></i> 
+                                <strong>Complaints:</strong> Less than 3 pending
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities and Leave Applications -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Activities</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_activities %}
+                    <div class="list-group list-group-flush">
+                        {% for activity in recent_activities %}
+                        <div class="list-group-item border-0 px-0">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <div class="bg-{{ activity.color }} text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                         style="width: 35px; height: 35px; min-width: 35px;">
+                                        <i class="{{ activity.icon }}"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <p class="mb-1">{{ activity.action }}</p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i> {{ activity.time|date:"M d, Y" }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">No recent activities</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-calendar-x"></i> My Leave Applications</h5>
+                        <a href="{% url 'apply_leave' %}" class="btn btn-sm btn-light">
+                            <i class="bi bi-plus"></i> Apply
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if leave_applications %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Dates</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for leave in leave_applications %}
+                                <tr>
+                                    <td><span class="badge bg-info">{{ leave.get_leave_type_display }}</span></td>
+                                    <td>
+                                        <small>{{ leave.start_date|date:"M d" }} - {{ leave.end_date|date:"M d" }}</small>
+                                        <br><small class="text-muted">{{ leave.total_days }} days</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if leave.status == 'approved' %}success{% elif leave.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                                            {{ leave.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'leave_list' %}" class="btn btn-sm btn-outline-primary w-100">
+                            <i class="bi bi-list-ul"></i> View All Leaves
+                        </a>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">No leave applications yet</p>
+                    <a href="{% url 'apply_leave' %}" class="btn btn-primary w-100">
+                        <i class="bi bi-calendar-plus"></i> Apply for Leave
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance History and Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            {% if recent_performance %}
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="bi bi-star-fill"></i> Latest Performance Review</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center mx-auto" 
+                                 style="width: 80px; height: 80px;">
+                                <h2 class="mb-0">{{ recent_performance.rating }}</h2>
+                            </div>
+                            <p class="mt-2 mb-0"><strong>Out of 10</strong></p>
+                        </div>
+                        <div class="col-md-9">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <td><strong>Period:</strong></td>
+                                    <td>{{ recent_performance.evaluation_period_start }} to {{ recent_performance.evaluation_period_end }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Evaluated By:</strong></td>
+                                    <td>{{ recent_performance.evaluated_by.get_full_name|default:"N/A" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Date:</strong></td>
+                                    <td>{{ recent_performance.created_at|date:"F d, Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Comments:</strong></td>
+                                    <td>{{ recent_performance.comments|default:"No comments" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'performance_list' %}" class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-list-ul"></i> View All Performance Reviews
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-star" style="font-size: 4rem; color: #ddd;"></i>
+                    <h5 class="mt-3">No Performance Reviews Yet</h5>
+                    <p class="text-muted">Your performance reviews will appear here</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-calendar-check text-primary"></i> Total Attendance</span>
+                            <strong class="text-primary">{{ total_attendance }}</strong>
+                        </div>
+                    </div>
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-star text-warning"></i> Performance Reviews</span>
+                            <strong class="text-warning">{{ total_performance }}</strong>
+                        </div>
+                    </div>
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-calendar-x text-info"></i> Leave Applications</span>
+                            <strong class="text-info">{{ total_leaves }}</strong>
+                        </div>
+                    </div>
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-exclamation-triangle text-danger"></i> Complaints</span>
+                            <strong class="text-danger">{{ total_complaints }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h6 class="mb-3">Leave Status</h6>
+                        <div class="mb-2">
+                            <small>Approved: <strong class="text-success">{{ leave_stats.approved }}</strong></small>
+                        </div>
+                        <div class="mb-2">
+                            <small>Pending: <strong class="text-warning">{{ leave_stats.pending }}</strong></small>
+                        </div>
+                        <div class="mb-2">
+                            <small>Rejected: <strong class="text-danger">{{ leave_stats.rejected }}</strong></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

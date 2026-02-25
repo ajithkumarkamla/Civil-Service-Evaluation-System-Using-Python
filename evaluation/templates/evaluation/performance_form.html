@@ -1,0 +1,70 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}{{ action }} Performance{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h1 class="mb-4">{{ action }} Performance Evaluation</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.civil_servant.id_for_label }}" class="form-label">Employee *</label>
+                            {{ form.civil_servant }}
+                            {% if form.civil_servant.errors %}
+                                <div class="text-danger">{{ form.civil_servant.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.evaluation_period_start.id_for_label }}" class="form-label">Period Start *</label>
+                                {{ form.evaluation_period_start }}
+                                {% if form.evaluation_period_start.errors %}
+                                    <div class="text-danger">{{ form.evaluation_period_start.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.evaluation_period_end.id_for_label }}" class="form-label">Period End *</label>
+                                {{ form.evaluation_period_end }}
+                                {% if form.evaluation_period_end.errors %}
+                                    <div class="text-danger">{{ form.evaluation_period_end.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.rating.id_for_label }}" class="form-label">Rating (0-10) *</label>
+                            {{ form.rating }}
+                            <small class="form-text text-muted">Enter a rating between 0 and 10</small>
+                            {% if form.rating.errors %}
+                                <div class="text-danger">{{ form.rating.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.comments.id_for_label }}" class="form-label">Comments *</label>
+                            {{ form.comments }}
+                            {% if form.comments.errors %}
+                                <div class="text-danger">{{ form.comments.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Save
+                            </button>
+                            <a href="{% url 'performance_list' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

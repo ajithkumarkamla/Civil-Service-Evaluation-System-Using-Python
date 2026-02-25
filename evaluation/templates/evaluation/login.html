@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Civil Service Evaluation System</title>
+    
+    {% load static %}
+    
+    <!-- Local Fonts -->
+    <link rel="stylesheet" href="{% static 'evaluation/css/fonts.css' %}">
+    
+    <!-- Bootstrap CSS (Local) -->
+    <link rel="stylesheet" href="{% static 'evaluation/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'evaluation/css/bootstrap-icons.css' %}">
+    
+    <!-- Custom Login CSS -->
+    <link rel="stylesheet" href="{% static 'evaluation/css/gov-login.css' %}">
+</head>
+<body>
+    <div class="login-container">
+        <!-- Left Side - Government Branding -->
+        <div class="login-left">
+            <div class="branding-content">
+                <!-- Government Emblem -->
+                <div class="emblem-container">
+                    <div class="emblem">
+                        <i class="bi bi-shield-fill-check"></i>
+                    </div>
+                </div>
+                
+                <h1>Civil Service Evaluation System</h1>
+                <p class="subtitle">E-Governance Employee Performance Evaluation Portal</p>
+                
+                <!-- Feature Grid -->
+                <div class="features-grid">
+                    <div class="feature-box">
+                        <div class="feature-icon">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <h6>Performance Tracking</h6>
+                    </div>
+                    <div class="feature-box">
+                        <div class="feature-icon">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <h6>Attendance Management</h6>
+                    </div>
+                    <div class="feature-box">
+                        <div class="feature-icon">
+                            <i class="bi bi-arrow-up-circle"></i>
+                        </div>
+                        <h6>Promotion Evaluation</h6>
+                    </div>
+                    <div class="feature-box">
+                        <div class="feature-icon">
+                            <i class="bi bi-calendar-x"></i>
+                        </div>
+                        <h6>Leave Applications</h6>
+                    </div>
+                </div>
+                
+                <!-- Login Instructions Box -->
+                <div class="instructions-box">
+                    <div class="instructions-header">
+                        <i class="bi bi-info-circle"></i> Login Instructions
+                    </div>
+                    <div class="instructions-content">
+                        <div class="instruction-row">
+                            <strong>Admin Login:</strong>
+                            <div class="credentials">
+                                <span>Username: admin</span>
+                                <span>Password: admin123</span>
+                            </div>
+                        </div>
+                        <div class="instruction-row">
+                            <strong>Employee Login:</strong>
+                            <div class="credentials">
+                                <span>Username: Employee ID (e.g., CS001)</span>
+                                <span>Password: Same as Employee ID</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side - Login Form -->
+        <div class="login-right">
+            <div class="login-form-container">
+                <div class="login-header">
+                    <h2>Civil Service Evaluation System</h2>
+                    <p>— Employee Login</p>
+                </div>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <i class="bi bi-{% if message.tags == 'error' %}exclamation-circle{% elif message.tags == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Invalid Employee ID or password. Please try again.
+                    </div>
+                {% endif %}
+                
+                <form method="post" class="login-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="username">
+                            <i class="bi bi-person-badge"></i> Employee ID
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control" 
+                            id="username" 
+                            name="username" 
+                            placeholder="Enter your Employee ID (e.g., CS001)"
+                            required
+                            autofocus
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="bi bi-lock-fill"></i> Password
+                        </label>
+                        <div class="password-input-wrapper">
+                            <input 
+                                type="password" 
+                                class="form-control" 
+                                id="password" 
+                                name="password" 
+                                placeholder="Default password is your Employee ID (e.g., CS001)"
+                                required
+                            >
+                            <button type="button" class="password-toggle" onclick="togglePassword()">
+                                <i class="bi bi-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                            <label class="form-check-label" for="remember">
+                                Remember me
+                            </label>
+                        </div>
+                        <a href="{% url 'password_reset' %}" class="text-primary text-decoration-none">
+                            Forgot Password?
+                        </a>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-login">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </button>
+                </form>
+                
+                <div class="login-footer-info">
+                    <div class="info-box">
+                        <div class="info-header">
+                            <i class="bi bi-info-circle"></i> Login Instructions
+                        </div>
+                        <div class="info-content">
+                            <p><strong>Admin Login:</strong></p>
+                            <p class="credentials-text">Username: admin | Password: admin123</p>
+                            
+                            <p><strong>Employee Login:</strong></p>
+                            <p class="credentials-text">Username: Employee ID (e.g., CS001)</p>
+                            <p class="credentials-text">Password: Same as Employee ID</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>© 2026 Civil Service Evaluation System | E-Governance Performance Management Portal</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS (Local) -->
+    <script src="{% static 'evaluation/js/bootstrap.bundle.min.js' %}"></script>
+    
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('bi-eye');
+                toggleIcon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('bi-eye-slash');
+                toggleIcon.classList.add('bi-eye');
+            }
+        }
+    </script>
+</body>
+</html>

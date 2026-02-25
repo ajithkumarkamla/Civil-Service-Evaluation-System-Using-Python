@@ -1,0 +1,79 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}Performance Evaluations{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Performance Evaluations</h1>
+        {% if user.is_staff %}
+        <div>
+            <a href="{% url 'performance_add' %}" class="btn btn-success me-2">
+                <i class="bi bi-plus-circle"></i> Add Evaluation
+            </a>
+            <a href="{% url 'export_performance' %}" class="btn btn-primary">
+                <i class="bi bi-file-earmark-excel"></i> Export to Excel
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if user.is_staff %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" placeholder="Search employee..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    <a href="{% url 'performance_list' %}" class="btn btn-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Rating</th>
+                        <th>Period</th>
+                        <th>Evaluated By</th>
+                        <th>Date</th>
+                        {% if user.is_staff %}
+                        <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for performance in performances %}
+                    <tr>
+                        <td>{{ performance.civil_servant.employee_id }}</td>
+                        <td>{{ performance.civil_servant.user.get_full_name }}</td>
+                        <td><span class="badge bg-info">{{ performance.rating }}/10</span></td>
+                        <td>{{ performance.evaluation_period_start }} to {{ performance.evaluation_period_end }}</td>
+                        <td>{{ performance.evaluated_by.get_full_name|default:"N/A" }}</td>
+                        <td>{{ performance.created_at|date:"Y-m-d" }}</td>
+                        {% if user.is_staff %}
+                        <td>
+                            <a href="{% url 'performance_edit' performance.id %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'performance_delete' performance.id %}" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if user.is_staff %}7{% else %}6{% endif %}" class="text-center">No performance records found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

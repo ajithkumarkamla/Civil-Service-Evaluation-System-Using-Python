@@ -1,0 +1,65 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}Salary Structures{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Salary Structures</h1>
+        <a href="{% url 'salary_structure_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Salary Structure
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Designation</th>
+                            <th>Basic Salary</th>
+                            <th>HRA</th>
+                            <th>DA</th>
+                            <th>TA</th>
+                            <th>Gross Salary</th>
+                            <th>PF %</th>
+                            <th>Tax %</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for structure in structures %}
+                        <tr>
+                            <td><strong>{{ structure.designation }}</strong></td>
+                            <td>₹{{ structure.basic_salary|floatformat:2 }}</td>
+                            <td>₹{{ structure.hra|floatformat:2 }}</td>
+                            <td>₹{{ structure.da|floatformat:2 }}</td>
+                            <td>₹{{ structure.ta|floatformat:2 }}</td>
+                            <td><strong>₹{{ structure.get_gross_salary|floatformat:2 }}</strong></td>
+                            <td>{{ structure.pf_percentage }}%</td>
+                            <td>{{ structure.tax_percentage }}%</td>
+                            <td>
+                                <span class="badge bg-{% if structure.is_active %}success{% else %}secondary{% endif %}">
+                                    {% if structure.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'salary_structure_edit' structure.id %}" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="10" class="text-center">No salary structures found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

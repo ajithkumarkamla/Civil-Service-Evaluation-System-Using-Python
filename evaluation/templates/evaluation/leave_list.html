@@ -1,0 +1,92 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}Leave Applications{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Leave Applications</h1>
+        {% if not user.is_staff %}
+        <a href="{% url 'apply_leave' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Apply for Leave
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+                        <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="{% url 'leave_list' %}" class="btn btn-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        {% if user.is_staff %}
+                        <th>Employee ID</th>
+                        <th>Employee Name</th>
+                        {% endif %}
+                        <th>Leave Type</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Days</th>
+                        <th>Status</th>
+                        <th>Applied Date</th>
+                        {% if user.is_staff %}
+                        <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in leaves %}
+                    <tr>
+                        {% if user.is_staff %}
+                        <td>{{ leave.civil_servant.employee_id }}</td>
+                        <td>{{ leave.civil_servant.user.get_full_name }}</td>
+                        {% endif %}
+                        <td><span class="badge bg-info">{{ leave.get_leave_type_display }}</span></td>
+                        <td>{{ leave.start_date }}</td>
+                        <td>{{ leave.end_date }}</td>
+                        <td>{{ leave.total_days }}</td>
+                        <td>
+                            <span class="badge bg-{% if leave.status == 'approved' %}success{% elif leave.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                                {{ leave.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ leave.applied_date|date:"Y-m-d" }}</td>
+                        {% if user.is_staff %}
+                        <td>
+                            {% if leave.status == 'pending' %}
+                            <a href="{% url 'approve_leave' leave.id %}" class="btn btn-sm btn-primary">Review</a>
+                            {% else %}
+                            <span class="text-muted">Processed</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if user.is_staff %}9{% else %}7{% endif %}" class="text-center">No leave applications found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

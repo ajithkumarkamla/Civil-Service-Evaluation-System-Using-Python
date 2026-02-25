@@ -1,0 +1,46 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h1 class="mb-4">My Profile</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 text-center">
+                    {% if civil_servant.photo %}
+                    <img src="{{ civil_servant.photo.url }}" class="img-fluid rounded-circle mb-3" 
+                         alt="Profile Photo" 
+                         style="width: 200px; height: 200px; object-fit: cover; border: 4px solid #0d6efd;">
+                    {% else %}
+                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                         style="width: 200px; height: 200px; border: 4px solid #6c757d;">
+                        <i class="bi bi-person" style="font-size: 5rem;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-9">
+                    <h3>{{ civil_servant.user.get_full_name }}</h3>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Employee ID:</strong> {{ civil_servant.employee_id }}</p>
+                            <p><strong>Email:</strong> {{ civil_servant.user.email }}</p>
+                            <p><strong>Phone:</strong> {{ civil_servant.phone }}</p>
+                            <p><strong>Department:</strong> {{ civil_servant.department.name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Designation:</strong> {{ civil_servant.designation }}</p>
+                            <p><strong>Joining Date:</strong> {{ civil_servant.joining_date }}</p>
+                            <p><strong>Address:</strong> {{ civil_servant.address }}</p>
+                            <p><strong>Status:</strong> {% if civil_servant.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-danger">Inactive</span>{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

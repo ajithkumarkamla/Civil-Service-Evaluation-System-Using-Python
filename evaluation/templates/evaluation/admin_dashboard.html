@@ -1,0 +1,341 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Admin Dashboard</h1>
+        <div>
+            <a href="{% url 'employee_add' %}" class="btn btn-primary me-2">
+                <i class="bi bi-person-plus"></i> Add Employee
+            </a>
+            <a href="{% url 'payroll_generate' %}" class="btn btn-success">
+                <i class="bi bi-cash-coin"></i> Generate Payroll
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-2">Total Employees</h6>
+                            <h2 class="mb-0">{{ total_employees }}</h2>
+                            <small>Active</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-people" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-2">Departments</h6>
+                            <h2 class="mb-0">{{ total_departments }}</h2>
+                            <small>Total</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-diagram-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-2">Pending Leaves</h6>
+                            <h2 class="mb-0">{{ pending_leaves }}</h2>
+                            <small>Awaiting Approval</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-calendar-x" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-2">Pending Complaints</h6>
+                            <h2 class="mb-0">{{ pending_complaints }}</h2>
+                            <small>Need Attention</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-exclamation-triangle" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Attendance and Monthly Performance -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Today's Attendance</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h3 class="text-success">{{ today_present }}</h3>
+                            <small class="text-muted">Present</small>
+                        </div>
+                        <div class="col-4">
+                            <h3 class="text-danger">{{ today_absent }}</h3>
+                            <small class="text-muted">Absent</small>
+                        </div>
+                        <div class="col-4">
+                            <h3 class="text-primary">{{ today_attendance_percentage }}%</h3>
+                            <small class="text-muted">Rate</small>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-success" style="width: {{ today_attendance_percentage }}%">
+                                {{ today_attendance_percentage }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="bi bi-star-fill"></i> Monthly Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h1 class="display-3 text-warning mb-0">{{ monthly_performance }}</h1>
+                        <p class="text-muted">Average Rating (Out of 10)</p>
+                    </div>
+                    <div class="row text-center mt-3">
+                        <div class="col-4">
+                            <h4 class="text-primary">{{ active_promotions }}</h4>
+                            <small class="text-muted">Eligible for Promotion</small>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="text-success">{{ new_joiners }}</h4>
+                            <small class="text-muted">New Joiners</small>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="text-info">{{ on_leave_today|length }}</h4>
+                            <small class="text-muted">On Leave Today</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Performers and Recent Activities -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-trophy"></i> Top Performers This Month</h5>
+                </div>
+                <div class="card-body">
+                    {% if top_performers %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th>Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for perf in top_performers %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'employee_detail' perf.civil_servant.employee_id %}">
+                                            {{ perf.civil_servant.user.get_full_name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ perf.civil_servant.department.name }}</td>
+                                    <td>
+                                        <span class="badge bg-success">{{ perf.rating }}/10</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">No performance data this month</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Activities</h5>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    {% if recent_activities %}
+                    <div class="list-group list-group-flush">
+                        {% for activity in recent_activities %}
+                        <div class="list-group-item border-0 px-0">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <div class="bg-{{ activity.color }} text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                         style="width: 35px; height: 35px; min-width: 35px;">
+                                        <i class="{{ activity.icon }}"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <p class="mb-1"><strong>{{ activity.user }}</strong> {{ activity.action }}</p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i> {{ activity.time|date:"M d, Y H:i" }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">No recent activities</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Statistics and Leave/Complaint Stats -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-building"></i> Department Statistics</h5>
+                </div>
+                <div class="card-body">
+                    {% if dept_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Employees</th>
+                                    <th>Avg Performance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dept in dept_stats %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'department_detail' dept.id %}">
+                                            {{ dept.name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ dept.emp_count }}</td>
+                                    <td>
+                                        {% if dept.avg_performance %}
+                                        <span class="badge bg-info">{{ dept.avg_performance|floatformat:1 }}/10</span>
+                                        {% else %}
+                                        <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">No department data</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> System Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-3">Leave Applications</h6>
+                    <div class="row mb-4">
+                        <div class="col-4 text-center">
+                            <h4 class="text-success">{{ leave_stats.approved }}</h4>
+                            <small class="text-muted">Approved</small>
+                        </div>
+                        <div class="col-4 text-center">
+                            <h4 class="text-warning">{{ leave_stats.pending }}</h4>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                        <div class="col-4 text-center">
+                            <h4 class="text-danger">{{ leave_stats.rejected }}</h4>
+                            <small class="text-muted">Rejected</small>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="mb-3">Complaints</h6>
+                    <div class="row">
+                        <div class="col-4 text-center">
+                            <h4 class="text-warning">{{ complaint_stats.pending }}</h4>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                        <div class="col-4 text-center">
+                            <h4 class="text-info">{{ complaint_stats.investigating }}</h4>
+                            <small class="text-muted">Investigating</small>
+                        </div>
+                        <div class="col-4 text-center">
+                            <h4 class="text-success">{{ complaint_stats.resolved }}</h4>
+                            <small class="text-muted">Resolved</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section (if available) -->
+    {% if charts %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up"></i> Analytics Charts</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for chart_name, chart_data in charts.items %}
+                        <div class="col-md-6 mb-3">
+                            <img src="data:image/png;base64,{{ chart_data }}" class="img-fluid" alt="{{ chart_name }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

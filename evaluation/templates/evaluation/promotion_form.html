@@ -1,0 +1,103 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}{{ action }} Promotion{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h1 class="mb-4">{{ action }} Promotion Record</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.civil_servant.id_for_label }}" class="form-label">Employee *</label>
+                            {{ form.civil_servant }}
+                            {% if form.civil_servant.errors %}
+                                <div class="text-danger">{{ form.civil_servant.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.current_designation.id_for_label }}" class="form-label">Current Designation *</label>
+                                {{ form.current_designation }}
+                                {% if form.current_designation.errors %}
+                                    <div class="text-danger">{{ form.current_designation.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.proposed_designation.id_for_label }}" class="form-label">Proposed Designation *</label>
+                                {{ form.proposed_designation }}
+                                {% if form.proposed_designation.errors %}
+                                    <div class="text-danger">{{ form.proposed_designation.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.eligibility_score.id_for_label }}" class="form-label">Eligibility Score *</label>
+                                {{ form.eligibility_score }}
+                                <small class="form-text text-muted">Score out of 100</small>
+                                {% if form.eligibility_score.errors %}
+                                    <div class="text-danger">{{ form.eligibility_score.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.promotion_date.id_for_label }}" class="form-label">Promotion Date</label>
+                                {{ form.promotion_date }}
+                                {% if form.promotion_date.errors %}
+                                    <div class="text-danger">{{ form.promotion_date.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            {{ form.is_eligible }}
+                            <label class="form-check-label" for="{{ form.is_eligible.id_for_label }}">
+                                Eligible for Promotion
+                            </label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.remarks.id_for_label }}" class="form-label">Remarks</label>
+                            {{ form.remarks }}
+                            {% if form.remarks.errors %}
+                                <div class="text-danger">{{ form.remarks.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Save
+                            </button>
+                            <a href="{% url 'promotion_list' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">Eligibility Criteria</h5>
+                    <ul class="small">
+                        <li>Minimum 3 years of service</li>
+                        <li>Minimum score of 70/100</li>
+                        <li>Good performance record</li>
+                        <li>No major complaints</li>
+                    </ul>
+                    <hr>
+                    <h6>Score Calculation:</h6>
+                    <p class="small">Final Score = (0.3 × Attendance) + (0.5 × Performance) - (0.2 × Complaints)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

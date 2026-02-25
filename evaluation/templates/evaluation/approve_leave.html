@@ -1,0 +1,99 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}Review Leave Application{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h1 class="mb-4">Review Leave Application</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5>Leave Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Employee ID:</strong> {{ leave.civil_servant.employee_id }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Employee Name:</strong> {{ leave.civil_servant.user.get_full_name }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Department:</strong> {{ leave.civil_servant.department.name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Designation:</strong> {{ leave.civil_servant.designation }}
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Leave Type:</strong> <span class="badge bg-info">{{ leave.get_leave_type_display }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Total Days:</strong> {{ leave.total_days }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Start Date:</strong> {{ leave.start_date }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>End Date:</strong> {{ leave.end_date }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Reason:</strong>
+                        <p class="mt-2">{{ leave.reason }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Applied Date:</strong> {{ leave.applied_date|date:"Y-m-d H:i" }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Review Decision</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="leaveApprovalForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="remarks" class="form-label">Remarks (Optional)</label>
+                            <textarea class="form-control" id="remarks" name="remarks" rows="3"></textarea>
+                        </div>
+
+                        <!-- Hidden input to store the action -->
+                        <input type="hidden" name="action" id="actionInput" value="">
+
+                        <div class="d-flex gap-2">
+                            <button type="button" onclick="submitAction('approve')" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Approve
+                            </button>
+                            <button type="button" onclick="submitAction('reject')" class="btn btn-danger">
+                                <i class="bi bi-x-circle"></i> Reject
+                            </button>
+                            <a href="{% url 'leave_list' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+
+                    <script>
+                        function submitAction(action) {
+                            // Set the action value
+                            document.getElementById('actionInput').value = action;
+                            // Submit the form
+                            document.getElementById('leaveApprovalForm').submit();
+                        }
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

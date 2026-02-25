@@ -1,0 +1,98 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}Departments{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Departments</h1>
+        <a href="{% url 'department_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Department
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h3 class="text-primary">{{ total_departments }}</h3>
+                                <small class="text-muted">Total Departments</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h3 class="text-success">{{ parent_count }}</h3>
+                                <small class="text-muted">Parent Departments</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h3 class="text-info">{{ sub_count }}</h3>
+                                <small class="text-muted">Sub-Departments</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% for parent in parent_departments %}
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center p-3 bg-primary text-white rounded">
+                    <div>
+                        <h5 class="mb-0">
+                            <i class="bi bi-building"></i> {{ parent.name }}
+                            <span class="badge bg-light text-dark ms-2">{{ parent.code }}</span>
+                        </h5>
+                        <small>{{ parent.description }}</small>
+                    </div>
+                    <div>
+                        <a href="{% url 'department_detail' parent.id %}" class="btn btn-sm btn-light me-2">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                        <a href="{% url 'department_edit' parent.id %}" class="btn btn-sm btn-warning me-2">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                        <a href="{% url 'department_delete' parent.id %}" class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+
+                {% if parent.sub_departments.all %}
+                <div class="ms-4 mt-2">
+                    {% for sub in parent.sub_departments.all %}
+                    <div class="d-flex justify-content-between align-items-center p-2 bg-light rounded mb-2">
+                        <div>
+                            <i class="bi bi-arrow-return-right"></i> {{ sub.name }}
+                            <span class="badge bg-secondary ms-2">{{ sub.code }}</span>
+                        </div>
+                        <div>
+                            <a href="{% url 'department_detail' sub.id %}" class="btn btn-sm btn-outline-primary me-2">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'department_edit' sub.id %}" class="btn btn-sm btn-outline-warning me-2">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'department_delete' sub.id %}" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="text-center text-muted py-4">No departments found</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

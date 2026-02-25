@@ -1,0 +1,85 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}{{ action }} Complaint{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h1 class="mb-4">{{ action }} Complaint</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.civil_servant.id_for_label }}" class="form-label">Employee *</label>
+                            {{ form.civil_servant }}
+                            {% if form.civil_servant.errors %}
+                                <div class="text-danger">{{ form.civil_servant.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.complaint_id.id_for_label }}" class="form-label">Complaint ID *</label>
+                            {{ form.complaint_id }}
+                            {% if form.complaint_id.errors %}
+                                <div class="text-danger">{{ form.complaint_id.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.complainant_name.id_for_label }}" class="form-label">Complainant Name *</label>
+                                {{ form.complainant_name }}
+                                {% if form.complainant_name.errors %}
+                                    <div class="text-danger">{{ form.complainant_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.complainant_contact.id_for_label }}" class="form-label">Complainant Contact *</label>
+                                {{ form.complainant_contact }}
+                                {% if form.complainant_contact.errors %}
+                                    <div class="text-danger">{{ form.complainant_contact.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Description *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">Status *</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger">{{ form.status.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.resolution.id_for_label }}" class="form-label">Resolution</label>
+                            {{ form.resolution }}
+                            {% if form.resolution.errors %}
+                                <div class="text-danger">{{ form.resolution.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Save
+                            </button>
+                            <a href="{% url 'complaint_list' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

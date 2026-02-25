@@ -1,0 +1,85 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}Employee List{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Employee List</h1>
+        <a href="{% url 'employee_add' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Add Employee
+        </a>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" placeholder="Search by ID, name, or department..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="department" class="form-select">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if dept_filter == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    <a href="{% url 'employee_list' %}" class="btn btn-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Joining Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td>
+                            {% if employee.photo %}
+                            <img src="{{ employee.photo.url }}" alt="{{ employee.user.get_full_name }}" 
+                                 class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" 
+                                 style="width: 50px; height: 50px;">
+                                <i class="bi bi-person text-white"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>{{ employee.employee_id }}</td>
+                        <td>{{ employee.user.get_full_name }}</td>
+                        <td>{{ employee.department.name }}</td>
+                        <td>{{ employee.designation }}</td>
+                        <td>{{ employee.joining_date }}</td>
+                        <td>
+                            <a href="{% url 'employee_detail' employee.employee_id %}" class="btn btn-sm btn-primary">View</a>
+                            <a href="{% url 'employee_edit' employee.employee_id %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'employee_delete' employee.employee_id %}" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">No employees found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

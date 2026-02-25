@@ -1,0 +1,247 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}Employee Details{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Employee Details</h1>
+        <div>
+            <a href="{% url 'check_promotion_eligibility' civil_servant.employee_id %}" class="btn btn-success me-2">
+                <i class="bi bi-arrow-up-circle"></i> Check Promotion
+            </a>
+            <a href="{% url 'export_employee_pdf' civil_servant.employee_id %}" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf"></i> Export PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5>Personal Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 text-center">
+                    {% if civil_servant.photo %}
+                    <img src="{{ civil_servant.photo.url }}" class="img-fluid rounded-circle mb-3" 
+                         alt="{{ civil_servant.user.get_full_name }}" 
+                         style="width: 200px; height: 200px; object-fit: cover; border: 4px solid #0d6efd;">
+                    {% else %}
+                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                         style="width: 200px; height: 200px; border: 4px solid #6c757d;">
+                        <i class="bi bi-person" style="font-size: 5rem;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-9">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Employee ID:</strong> {{ civil_servant.employee_id }}</p>
+                            <p><strong>Name:</strong> {{ civil_servant.user.get_full_name }}</p>
+                            <p><strong>Email:</strong> {{ civil_servant.user.email }}</p>
+                            <p><strong>Phone:</strong> {{ civil_servant.phone }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Department:</strong> {{ civil_servant.department.name }}</p>
+                            <p><strong>Designation:</strong> {{ civil_servant.designation }}</p>
+                            <p><strong>Joining Date:</strong> {{ civil_servant.joining_date }}</p>
+                            <p><strong>Status:</strong> {% if civil_servant.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-danger">Inactive</span>{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5>Evaluation Score</h5>
+        </div>
+        <div class="card-body">
+            <h2 class="text-center">{{ score_data.final_score|floatformat:2 }}/100</h2>
+            <hr>
+            <div class="row">
+                <div class="col-md-4">
+                    <p><strong>Attendance Score:</strong> {{ score_data.attendance_score|floatformat:2 }}%</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Performance Score:</strong> {{ score_data.performance_score|floatformat:2 }}%</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Complaint Score:</strong> {{ score_data.complaint_score|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="attendance-tab" data-bs-toggle="tab" data-bs-target="#attendance" type="button">Attendance</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="performance-tab" data-bs-toggle="tab" data-bs-target="#performance" type="button">Performance</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="complaints-tab" data-bs-toggle="tab" data-bs-target="#complaints" type="button">Complaints</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="promotions-tab" data-bs-toggle="tab" data-bs-target="#promotions" type="button">Promotions</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="leaves-tab" data-bs-toggle="tab" data-bs-target="#leaves" type="button">Leave Applications</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="myTabContent">
+        <div class="tab-pane fade show active" id="attendance" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for att in attendances %}
+                            <tr>
+                                <td>{{ att.date }}</td>
+                                <td><span class="badge bg-{% if att.status == 'present' %}success{% elif att.status == 'absent' %}danger{% else %}warning{% endif %}">{{ att.get_status_display }}</span></td>
+                                <td>{{ att.remarks|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center">No records</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="performance" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th>Rating</th>
+                                <th>Comments</th>
+                                <th>Evaluated By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for perf in performances %}
+                            <tr>
+                                <td>{{ perf.evaluation_period_start }} to {{ perf.evaluation_period_end }}</td>
+                                <td><span class="badge bg-info">{{ perf.rating }}/10</span></td>
+                                <td>{{ perf.comments }}</td>
+                                <td>{{ perf.evaluated_by.get_full_name|default:"N/A" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center">No records</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="complaints" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Complaint ID</th>
+                                <th>Complainant</th>
+                                <th>Status</th>
+                                <th>Filed Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for complaint in complaints %}
+                            <tr>
+                                <td>{{ complaint.complaint_id }}</td>
+                                <td>{{ complaint.complainant_name }}</td>
+                                <td><span class="badge bg-{% if complaint.status == 'resolved' %}success{% elif complaint.status == 'pending' %}warning{% else %}info{% endif %}">{{ complaint.get_status_display }}</span></td>
+                                <td>{{ complaint.filed_date }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center">No records</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="promotions" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Current</th>
+                                <th>Proposed</th>
+                                <th>Score</th>
+                                <th>Eligible</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for promo in promotions %}
+                            <tr>
+                                <td>{{ promo.current_designation }}</td>
+                                <td>{{ promo.proposed_designation }}</td>
+                                <td>{{ promo.eligibility_score|floatformat:2 }}</td>
+                                <td>{% if promo.is_eligible %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-danger">No</span>{% endif %}</td>
+                                <td>{{ promo.promotion_date|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center">No records</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="leaves" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                                <th>Applied Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for leave in leave_applications %}
+                            <tr>
+                                <td><span class="badge bg-info">{{ leave.get_leave_type_display }}</span></td>
+                                <td>{{ leave.start_date }}</td>
+                                <td>{{ leave.end_date }}</td>
+                                <td>{{ leave.total_days }}</td>
+                                <td><span class="badge bg-{% if leave.status == 'approved' %}success{% elif leave.status == 'rejected' %}danger{% else %}warning{% endif %}">{{ leave.get_status_display }}</span></td>
+                                <td>{{ leave.applied_date|date:"Y-m-d" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center">No records</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

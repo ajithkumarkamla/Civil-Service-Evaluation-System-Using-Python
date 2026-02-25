@@ -1,0 +1,60 @@
+{% extends 'evaluation/base.html' %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Department{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h1 class="mb-4">{% if is_edit %}Edit{% else %}Add{% endif %} Department</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Department Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   value="{% if department %}{{ department.name }}{% endif %}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="code" class="form-label">Department Code *</label>
+                            <input type="text" class="form-control" id="code" name="code" 
+                                   value="{% if department %}{{ department.code }}{% endif %}" required>
+                            <small class="text-muted">Unique code for the department (e.g., HR, IT, FIN)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="parent_department" class="form-label">Parent Department</label>
+                            <select class="form-select" id="parent_department" name="parent_department">
+                                <option value="">None (Main Department)</option>
+                                {% for parent in parent_departments %}
+                                <option value="{{ parent.id }}" 
+                                        {% if department and department.parent_department and department.parent_department.id == parent.id %}selected{% endif %}>
+                                    {{ parent.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Leave empty to create a main department</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3">{% if department %}{{ department.description }}{% endif %}</textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Save
+                            </button>
+                            <a href="{% url 'department_list' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
